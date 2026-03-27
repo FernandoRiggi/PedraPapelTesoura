@@ -84,111 +84,89 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+
 @Composable
-fun JoKenPoScreen(modifier: Modifier = Modifier) {
+fun JoKenPoScreen(numberOfBots: Int, onBack: () -> Unit, modifier: Modifier = Modifier) {
     var userMove by remember { mutableStateOf<Move?>(null) }
-    var botMove by remember { mutableStateOf<Move?>(null) }
+    var botMoves by remember { mutableStateOf<List<Move>>(emptyList()) }
     var result by remember { mutableStateOf("") }
 
     Column(
         modifier = modifier.fillMaxSize().padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = Arrangement.Top // Alinhado ao topo para caber tudo
     ) {
-        Text(text = "Escolha sua jogada:", fontSize = 24.sp)
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-
-            Button(onClick = {
-                userMove = Move.ROCK
-                val round = playAgainstBot(Move.ROCK)
-                botMove = round.first
-                result = round.second
-            }) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Image(
-                        painter = painterResource(id = Move.ROCK.imageResId),
-                        contentDescription = "Pedra",
-                        modifier = Modifier.size(48.dp) // Tamanho da imagem
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(Move.ROCK.moveName)
-                }
-            }
-
-            Button(onClick = {
-                userMove = Move.PAPER
-                val round = playAgainstBot(Move.PAPER)
-                botMove = round.first
-                result = round.second
-            }) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Image(
-                        painter = painterResource(id = Move.PAPER.imageResId),
-                        contentDescription = "Papel",
-                        modifier = Modifier.size(48.dp)
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(Move.PAPER.moveName)
-                }
-            }
-
-            Button(onClick = {
-                userMove = Move.SCISSOR
-                val round = playAgainstBot(Move.SCISSOR)
-                botMove = round.first
-                result = round.second
-            }) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Image(
-                        painter = painterResource(id = Move.SCISSOR.imageResId),
-                        contentDescription = "Tesoura",
-                        modifier = Modifier.size(48.dp)
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(Move.SCISSOR.moveName)
-                }
+        Row(modifier = Modifier.fillMaxSize().weight(0.1f)) {
+            Button(onClick = onBack) {
+                Text("Voltar ao Menu")
             }
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Column(
+            modifier = Modifier.fillMaxSize().weight(0.9f),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(text = "Escolha sua jogada:", fontSize = 24.sp)
+            Spacer(modifier = Modifier.height(16.dp))
 
-        if (userMove != null && botMove != null) {
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                modifier = Modifier.width(250.dp)
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Você", fontSize = 18.sp)
-                    Image(
-                        painter = painterResource(id = userMove!!.imageResId),
-                        contentDescription = userMove!!.moveName,
-                        modifier = Modifier.size(64.dp)
-                    )
-                }
-
-                Text("VS", fontSize = 24.sp)
-
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Bot", fontSize = 18.sp)
-                    Image(
-                        painter = painterResource(id = botMove!!.imageResId),
-                        contentDescription = botMove!!.moveName,
-                        modifier = Modifier.size(64.dp)
-                    )
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Move.values().forEach { moveOption ->
+                    Button(onClick = {
+                        userMove = moveOption
+                        val round = playGame(moveOption, numberOfBots)
+                        botMoves = round.first
+                        result = round.second
+                    }) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Image(
+                                painter = painterResource(id = moveOption.imageResId),
+                                contentDescription = moveOption.moveName,
+                                modifier = Modifier.size(48.dp)
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(moveOption.moveName)
+                        }
+                    }
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(32.dp))
 
-            Text(
-                text = "Resultado: $result",
-                fontSize = 28.sp
-            )
+            if (userMove != null && botMoves.isNotEmpty()) {
+                Text(text = "Sua jogada:", fontSize = 18.sp)
+                Image(
+                    painter = painterResource(id = userMove!!.imageResId),
+                    contentDescription = userMove!!.moveName,
+                    modifier = Modifier.size(64.dp)
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+                Text("VS", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Text(text = "Jogadas do(s) Bot(s):", fontSize = 18.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    botMoves.forEachIndexed { index, botMove ->
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Image(
+                                painter = painterResource(id = botMove.imageResId),
+                                contentDescription = botMove.moveName,
+                                modifier = Modifier.size(64.dp)
+                            )
+                            Text("Bot ${index + 1}")
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(32.dp))
+
+                Text(
+                    text = "Resultado: $result",
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
         }
     }
 }
