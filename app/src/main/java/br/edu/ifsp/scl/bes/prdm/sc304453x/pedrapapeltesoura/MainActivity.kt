@@ -84,6 +84,29 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@Composable
+fun MenuScreen(onStartGame: (Int) -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.fillMaxSize().padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text("JoKenPo", fontSize = 36.sp, fontWeight = FontWeight.Bold)
+        Spacer(modifier = Modifier.height(32.dp))
+
+        Text("Escolha o modo de jogo:", fontSize = 20.sp)
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Button(onClick = { onStartGame(1) }) {
+            Text("2 Participantes (Você vs 1 Bot)")
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Button(onClick = { onStartGame(2) }) {
+            Text("3 Participantes (Você vs 2 Bot)")
+        }
+    }
+}
 
 @Composable
 fun JoKenPoScreen(numberOfBots: Int, onBack: () -> Unit, modifier: Modifier = Modifier) {
@@ -94,7 +117,7 @@ fun JoKenPoScreen(numberOfBots: Int, onBack: () -> Unit, modifier: Modifier = Mo
     Column(
         modifier = modifier.fillMaxSize().padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Top // Alinhado ao topo para caber tudo
+        verticalArrangement = Arrangement.Top
     ) {
         Row(modifier = Modifier.fillMaxSize().weight(0.1f)) {
             Button(onClick = onBack) {
