@@ -77,10 +77,31 @@ class MainActivity : ComponentActivity() {
         setContent {
             PedraPapelTesouraTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    JoKenPoScreen(modifier = Modifier.padding(innerPadding))
-                }
+                    MainScreen(modifier = Modifier.padding(innerPadding))                }
             }
         }
+    }
+}
+
+@Composable
+fun MainScreen(modifier: Modifier = Modifier) {
+    var isPlaying by remember { mutableStateOf(false) }
+    var numberOfBots by remember { mutableStateOf(1) }
+
+    if (!isPlaying) {
+        MenuScreen(
+            onStartGame = { bots ->
+                numberOfBots = bots
+                isPlaying = true
+            },
+            modifier = modifier
+        )
+    } else {
+        JoKenPoScreen(
+            numberOfBots = numberOfBots,
+            onBack = { isPlaying = false },
+            modifier = modifier
+        )
     }
 }
 
