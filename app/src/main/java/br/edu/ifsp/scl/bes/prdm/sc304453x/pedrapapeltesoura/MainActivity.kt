@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import br.edu.ifsp.scl.bes.prdm.sc304453x.pedrapapeltesoura.ui.theme.PedraPapelTesouraTheme
@@ -36,18 +37,37 @@ enum class Move(val moveName: String, @DrawableRes val imageResId: Int) {
     SCISSOR("Tesoura", R.drawable.ic_scissor)
 }
 
-fun playAgainstBot(userMove: Move): Pair<Move, String> {
-    val botMove = Move.values().random()
+fun playGame(userMove: Move, numberOfBots: Int): Pair<List<Move>, String> {
+    val botMoves = List(numberOfBots) { Move.values().random() }
 
-    val result = when {
-        userMove == botMove -> "Empate"
-        userMove == Move.ROCK && botMove == Move.SCISSOR -> "Vitória"
-        userMove == Move.SCISSOR && botMove == Move.PAPER -> "Vitória"
-        userMove == Move.PAPER && botMove == Move.ROCK -> "Vitória"
-        else -> "Derrota"
+    val allMoves = listOf(userMove) + botMoves
+
+    val uniqueMoves = allMoves.toSet()
+
+    val result = if (uniqueMoves.size == 1 || uniqueMoves.size == 3){
+        "Empate"
+    } else {
+        val movesList = uniqueMoves.toList()
+        val moveA = movesList[0]
+        val moveB = movesList[1]
+
+        val winningMove = when {
+            moveA == Move.ROCK && moveB == Move.SCISSOR -> Move.ROCK
+            moveB == Move.ROCK && moveA == Move.SCISSOR -> Move.ROCK
+
+            moveA == Move.SCISSOR && moveB == Move.PAPER -> Move.SCISSOR
+            moveB == Move.SCISSOR && moveA == Move.PAPER -> Move.SCISSOR
+
+            moveA == Move.PAPER && moveB == Move.ROCK -> Move.PAPER
+            moveB == Move.PAPER && moveA == Move.ROCK -> Move.PAPER
+
+            else -> moveA
+        }
+
+        if (userMove == winningMove) "Vitória" else "Derrota"
     }
 
-    return Pair(botMove, result)
+    return Pair(botMoves, result)
 }
 
 class MainActivity : ComponentActivity() {
